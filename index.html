@@ -1,162 +1,238 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Controle de Coletas e Entregas</title>
+<title>Rota — Controle de Coletas e Entregas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #ffffff;
-    --bg2: #f4f4f2;
-    --bg3: #ebebea;
-    --text: #1a1a19;
-    --text2: #5f5e5a;
-    --text3: #888780;
-    --border: rgba(0,0,0,0.12);
-    --border2: rgba(0,0,0,0.22);
-    --radius: 8px;
-    --radius-lg: 12px;
-    --green: #1D9E75;
-    --green-bg: #E1F5EE;
-    --green-dark: #085041;
-    --blue: #378ADD;
-    --blue-bg: #E6F1FB;
-    --blue-dark: #0C447C;
-    --amber-bg: #FAEEDA;
-    --amber-dark: #633806;
-    --red: #E24B4A;
-    --red-bg: #FCEBEB;
-    --red-dark: #791F1F;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #1e1e1c;
-      --bg2: #2a2a28;
-      --bg3: #333331;
-      --text: #f0efea;
-      --text2: #b4b2a9;
-      --text3: #888780;
-      --border: rgba(255,255,255,0.1);
-      --border2: rgba(255,255,255,0.2);
-      --green-bg: #04342C;
-      --green-dark: #9FE1CB;
-      --blue-bg: #042C53;
-      --blue-dark: #B5D4F4;
-      --amber-bg: #412402;
-      --amber-dark: #FAC775;
-      --red-bg: #501313;
-      --red-dark: #F7C1C1;
-    }
-  }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
-  header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 10; }
-  .logo { font-size: 16px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
-  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
-  #week-label { font-size: 13px; color: var(--text2); }
-  .main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
-  .stat { background: var(--bg); border-radius: var(--radius); padding: 12px 14px; border: 0.5px solid var(--border); }
-  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-  .stat-val { font-size: 20px; font-weight: 500; }
-  .c-green { color: var(--green); }
-  .c-blue { color: var(--blue); }
-  .c-amber { color: #BA7517; }
-  .c-red { color: var(--red); }
-  .c-text { color: var(--text); }
-  .days-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .day-btn { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; transition: all 0.15s; }
-  .day-btn.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 500; }
-  .day-btn:hover:not(.active) { background: var(--bg2); color: var(--text); }
-  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
-  .section-title { font-size: 14px; font-weight: 500; color: var(--text2); }
-  .add-btn { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; }
-  .add-btn:hover { background: var(--bg2); color: var(--text); }
-  .legend { display: flex; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
-  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
-  .leg-line { width: 16px; height: 3px; border-radius: 2px; }
-  .delivery-list { display: flex; flex-direction: column; gap: 8px; }
-  .delivery-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px 14px; display: flex; align-items: flex-start; gap: 11px; transition: border-color 0.15s; }
-  .delivery-card:hover { border-color: var(--border2); }
-  .delivery-card.type-coleta { border-left: 3px solid var(--blue); }
-  .delivery-card.type-entrega { border-left: 3px solid var(--green); }
-  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
-  .delivery-info { flex: 1; min-width: 0; }
-  .top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
-  .client-name { font-size: 14px; font-weight: 500; color: var(--text); }
-  .type-badge { padding: 2px 8px; font-size: 11px; border-radius: 20px; font-weight: 500; }
-  .badge-coleta { background: var(--blue-bg); color: var(--blue-dark); }
-  .badge-entrega { background: var(--green-bg); color: var(--green-dark); }
-  .addr { font-size: 12px; color: var(--text2); margin-bottom: 7px; }
-  .time-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  .time-block { display: flex; align-items: center; gap: 5px; }
-  .time-label { font-size: 11px; color: var(--text3); }
-  .time-val { font-size: 13px; font-weight: 500; color: var(--text); }
-  .time-input { font-size: 12px; border: 0.5px solid var(--border2); border-radius: 6px; padding: 3px 6px; background: var(--bg2); color: var(--text); width: 80px; }
-  .diff-ok { font-size: 12px; font-weight: 500; color: var(--green); }
-  .diff-late { font-size: 12px; font-weight: 500; color: var(--red); }
-  .actions-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
-  .status-badge { padding: 4px 10px; font-size: 12px; border-radius: 20px; font-weight: 500; cursor: pointer; white-space: nowrap; user-select: none; }
-  .s-pendente { background: var(--amber-bg); color: var(--amber-dark); }
-  .s-entregue, .s-coletado { background: var(--green-bg); color: var(--green-dark); }
-  .s-problema { background: var(--red-bg); color: var(--red-dark); }
-  .del-btn { font-size: 12px; border: none; background: none; color: var(--text3); cursor: pointer; padding: 2px 6px; border-radius: 6px; opacity: 0.5; }
-  .del-btn:hover { opacity: 1; background: var(--bg2); }
-  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text2); font-size: 14px; border: 0.5px dashed var(--border2); border-radius: var(--radius-lg); }
-
-  /* Modal */
-  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
-  .modal { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border2); padding: 1.5rem; width: 100%; max-width: 440px; }
-  .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; color: var(--text); }
-  .field { margin-bottom: 11px; }
-  .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
-  .field input, .field select { width: 100%; padding: 8px 10px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); }
-  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
-  .btn-primary { padding: 8px 20px; font-size: 13px; background: var(--green); border: none; border-radius: var(--radius); color: #fff; cursor: pointer; font-weight: 500; }
-  .btn-primary:hover { background: #0F6E56; }
-  .btn-cancel { padding: 8px 20px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; }
-
-  @media (max-width: 540px) {
-    header { padding: 12px 16px; }
-    .main { padding: 1rem 0.75rem; }
-    .delivery-card { flex-wrap: wrap; }
-    .actions-col { flex-direction: row; align-items: center; width: 100%; justify-content: flex-end; }
-  }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F7F6F2;--bg2:#EEECEA;--bg3:#E3E1DB;
+  --card:#FFFFFF;
+  --text:#1C1B18;--text2:#6B6960;--text3:#A8A69E;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.16);
+  --green:#1A8C68;--green-bg:#E6F5EF;--green-dark:#0A4D3A;
+  --blue:#2B7FD4;--blue-bg:#E8F2FC;--blue-dark:#0D3F70;
+  --amber:#B06E0E;--amber-bg:#FDF0DC;--amber-dark:#5C3800;
+  --red:#C94040;--red-bg:#FAEAEA;--red-dark:#6B1515;
+  --radius:8px;--radius-lg:12px;--radius-xl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.10),0 1px 4px rgba(0,0,0,0.06);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+.header{background:var(--card);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:50;height:54px}
+.logo{font-size:15px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;margin-right:28px;white-space:nowrap}
+.logo-mark{width:26px;height:26px;background:var(--text);border-radius:6px;display:grid;place-items:center}
+.logo-mark svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.nav{display:flex;gap:2px;flex:1}
+.nav-btn{padding:6px 13px;font-size:13px;font-family:'DM Sans',sans-serif;border:none;background:none;color:var(--text2);cursor:pointer;border-radius:var(--radius);font-weight:400;transition:all .15s;white-space:nowrap}
+.nav-btn:hover{background:var(--bg2);color:var(--text)}
+.nav-btn.active{background:var(--bg2);color:var(--text);font-weight:500}
+.header-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.week-lbl{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;white-space:nowrap}
+.btn{padding:7px 14px;font-size:13px;font-family:'DM Sans',sans-serif;border-radius:var(--radius);cursor:pointer;font-weight:500;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--text);border:none;color:#fff}
+.btn-primary:hover{background:#3a3830}
+.btn-ghost{background:none;border:1px solid var(--border2);color:var(--text2)}
+.btn-ghost:hover{background:var(--bg2);color:var(--text)}
+.main{max-width:960px;margin:0 auto;padding:24px 16px}
+.page{display:none}.page.active{display:block}
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;box-shadow:var(--shadow)}
+.stat-lbl{font-size:10px;color:var(--text3);margin-bottom:5px;font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.stat-val{font-size:22px;font-weight:600;letter-spacing:-.5px}
+.vg{color:var(--green)}.vb{color:var(--blue)}.va{color:var(--amber)}.vr{color:var(--red)}.vt{color:var(--text)}
+/* Tabs */
+.day-tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.day-tab{padding:7px 13px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--border);border-radius:var(--radius);background:var(--card);color:var(--text2);cursor:pointer;transition:all .15s}
+.day-tab.active{background:var(--text);border-color:var(--text);color:#fff;font-weight:500}
+.day-tab:hover:not(.active){background:var(--bg2);color:var(--text)}
+/* Toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+.sec-title{font-size:13px;font-weight:500;color:var(--text2)}
+.legend{display:flex;gap:12px}
+.leg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3)}
+.leg-bar{width:11px;height:11px;border-radius:3px}
+/* Cards */
+.delivery-list{display:flex;flex-direction:column;gap:6px}
+.dcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;display:flex;align-items:flex-start;gap:11px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s;cursor:grab;position:relative}
+.dcard:hover{border-color:var(--border2);box-shadow:var(--shadow-md)}
+.dcard.type-coleta{border-left:3px solid var(--blue)}
+.dcard.type-entrega{border-left:3px solid var(--green)}
+.dcard.dragging{opacity:.4;cursor:grabbing}
+.dcard.drag-over{border-color:var(--text);background:var(--bg2)}
+.drag-handle{color:var(--text3);cursor:grab;font-size:15px;margin-top:3px;flex-shrink:0;user-select:none;padding:2px 3px;line-height:1}
+.drag-handle:hover{color:var(--text2)}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-top:2px;letter-spacing:.3px}
+.info{flex:1;min-width:0}
+.top-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:2px}
+.cname{font-size:14px;font-weight:500;color:var(--text)}
+.type-badge{padding:2px 7px;font-size:11px;border-radius:20px;font-weight:500}
+.tb-entrega{background:var(--green-bg);color:var(--green-dark)}
+.tb-coleta{background:var(--blue-bg);color:var(--blue-dark)}
+.addr{font-size:12px;color:var(--text2);margin-bottom:7px}
+.addr a{color:var(--blue);text-decoration:none;font-weight:500}
+.addr a:hover{text-decoration:underline}
+.time-row{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.tblock{display:flex;align-items:center;gap:4px}
+.tlbl{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.tval{font-size:12px;font-weight:500;font-family:'DM Mono',monospace;color:var(--text)}
+.time-inp{font-size:12px;font-family:'DM Mono',monospace;border:1px solid var(--border2);border-radius:6px;padding:3px 7px;background:var(--bg2);color:var(--text);width:86px;cursor:pointer}
+.diff-ok{font-size:11px;font-weight:600;color:var(--green);background:var(--green-bg);padding:2px 7px;border-radius:20px}
+.diff-late{font-size:11px;font-weight:600;color:var(--red);background:var(--red-bg);padding:2px 7px;border-radius:20px}
+.actions-col{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.sbadge{padding:4px 10px;font-size:12px;border-radius:20px;font-weight:500;cursor:pointer;white-space:nowrap;user-select:none;font-family:'DM Sans',sans-serif;border:none;transition:opacity .15s}
+.sbadge:hover{opacity:.8}
+.s-pendente{background:var(--amber-bg);color:var(--amber-dark)}
+.s-entregue,.s-coletado{background:var(--green-bg);color:var(--green-dark)}
+.s-problema{background:var(--red-bg);color:var(--red-dark)}
+.del-btn{font-size:13px;border:none;background:none;color:var(--text3);cursor:pointer;padding:2px 5px;border-radius:5px;font-family:'DM Sans',sans-serif}
+.del-btn:hover{background:var(--red-bg);color:var(--red)}
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:14px;border:1.5px dashed var(--border2);border-radius:var(--radius-xl)}
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,18,14,.5);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem;backdrop-filter:blur(2px)}
+.modal{background:var(--card);border-radius:var(--radius-xl);border:1px solid var(--border2);padding:1.5rem;width:100%;max-width:460px;box-shadow:var(--shadow-md);max-height:90vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.modal-ttl{font-size:16px;font-weight:600;letter-spacing:-.2px}
+.modal-x{border:none;background:none;font-size:18px;cursor:pointer;color:var(--text3);line-height:1;padding:2px 6px;border-radius:5px}
+.modal-x:hover{background:var(--bg2);color:var(--text)}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.field input,.field select,.field textarea{width:100%;padding:8px 10px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text);outline:none}
+.field input:focus,.field select:focus{border-color:var(--text);background:var(--card)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+/* Client modal extras */
+.rec-toggle{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.rec-opt{padding:5px 11px;font-size:12px;font-family:'DM Sans',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;background:var(--bg);color:var(--text2);font-weight:400;transition:all .12s}
+.rec-opt.active{background:var(--text);color:#fff;border-color:var(--text);font-weight:500}
+.days-check{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.day-chk{padding:5px 9px;font-size:12px;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;user-select:none;transition:all .12s;background:var(--bg);color:var(--text2);font-family:'DM Sans',sans-serif}
+.day-chk.sel{background:var(--text);color:#fff;border-color:var(--text);font-weight:500}
+/* Clients page */
+.client-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;box-shadow:var(--shadow)}
+.cc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cc-info .cc-name{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cc-info .cc-sub{font-size:11px;color:var(--text3)}
+.cc-addr{font-size:12px;color:var(--text2);margin-bottom:8px}
+.cc-addr a{color:var(--blue);text-decoration:none}
+.cc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0}
+.tag{padding:2px 7px;font-size:11px;border-radius:20px;font-weight:500;background:var(--bg2);color:var(--text2)}
+.cc-actions{display:flex;gap:6px;margin-top:10px;border-top:1px solid var(--border);padding-top:10px}
+.cc-btn{flex:1;padding:6px;font-size:12px;font-family:'DM Sans',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);background:none;color:var(--text2);cursor:pointer;transition:all .12s}
+.cc-btn:hover{background:var(--bg2);color:var(--text)}
+.cc-btn.danger:hover{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+/* History */
+.filter-bar{display:flex;gap:8px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
+.filter-bar input,.filter-bar select{padding:7px 10px;font-size:13px;font-family:'DM Sans',sans-serif;border:1px solid var(--border2);border-radius:var(--radius);background:var(--card);color:var(--text);outline:none}
+.filter-bar input:focus,.filter-bar select:focus{border-color:var(--text)}
+.hist-list{display:flex;flex-direction:column;gap:6px}
+.hcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:11px 14px;display:flex;align-items:center;gap:11px;box-shadow:var(--shadow)}
+.hc-info{flex:1;min-width:0}
+.hc-name{font-size:14px;font-weight:500}
+.hc-addr{font-size:12px;color:var(--text2)}
+.hc-addr a{color:var(--blue);text-decoration:none}
+.hc-meta{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);margin-top:2px}
+.hc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:99px}
+@media(max-width:560px){
+  .header{padding:0 12px}
+  .nav-btn{padding:5px 8px;font-size:12px}
+  .week-lbl{display:none}
+  .main{padding:14px 10px}
+  .field-row{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo"><div class="logo-dot"></div> Controle de Coletas e Entregas</div>
-  <span id="week-label"></span>
+<header class="header">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16"><path d="M3 8h10M8 3l5 5-5 5"/></svg>
+    </div>
+    Rota
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('agenda',this)">Agenda</button>
+    <button class="nav-btn" onclick="showPage('clientes',this)">Clientes</button>
+    <button class="nav-btn" onclick="showPage('historico',this)">Histórico</button>
+  </nav>
+  <div class="header-right">
+    <span class="week-lbl" id="week-lbl"></span>
+    <button class="btn btn-primary" id="add-btn" onclick="openTaskModal()">+ Nova tarefa</button>
+  </div>
 </header>
 
 <div class="main">
+
+<!-- AGENDA -->
+<div class="page active" id="page-agenda">
   <div class="stats" id="stats"></div>
-  <div class="days-tabs" id="days-tabs"></div>
-
+  <div class="day-tabs" id="day-tabs"></div>
   <div class="toolbar">
-    <span class="section-title" id="day-label-sec"></span>
-    <button class="add-btn" onclick="openModal()">+ Nova tarefa</button>
+    <span class="sec-title" id="day-lbl"></span>
+    <div class="legend">
+      <div class="leg"><div class="leg-bar" style="background:var(--green)"></div>Entrega</div>
+      <div class="leg"><div class="leg-bar" style="background:var(--blue)"></div>Coleta</div>
+    </div>
   </div>
-
-  <div class="legend">
-    <div class="leg-item"><div class="leg-line" style="background:#378ADD"></div> Coleta</div>
-    <div class="leg-item"><div class="leg-line" style="background:#1D9E75"></div> Entrega</div>
-  </div>
-
   <div class="delivery-list" id="delivery-list"></div>
 </div>
 
-<div class="modal-bg" id="modal-bg" style="display:none">
+<!-- CLIENTES -->
+<div class="page" id="page-clientes">
+  <div class="toolbar" style="margin-bottom:16px">
+    <span class="sec-title">Cadastro de Clientes</span>
+    <button class="btn btn-primary" onclick="openClientModal()">+ Novo cliente</button>
+  </div>
+  <div class="client-grid" id="client-grid"></div>
+</div>
+
+<!-- HISTÓRICO -->
+<div class="page" id="page-historico">
+  <div class="filter-bar">
+    <input type="date" id="h-from" onchange="renderHistory()"/>
+    <input type="date" id="h-to" onchange="renderHistory()"/>
+    <select id="h-status" onchange="renderHistory()">
+      <option value="">Todos os status</option>
+      <option value="entregue">Entregue</option>
+      <option value="coletado">Coletado</option>
+      <option value="pendente">Pendente</option>
+      <option value="problema">Problema</option>
+    </select>
+    <select id="h-type" onchange="renderHistory()">
+      <option value="">Coleta e Entrega</option>
+      <option value="entrega">Entrega</option>
+      <option value="coleta">Coleta</option>
+    </select>
+    <button class="btn btn-ghost" onclick="clearHist()">Limpar</button>
+  </div>
+  <div class="hist-list" id="hist-list"></div>
+</div>
+
+</div><!-- /main -->
+
+<!-- TASK MODAL -->
+<div class="modal-bg" id="task-modal" style="display:none" onclick="if(event.target===this)closeTaskModal()">
   <div class="modal">
-    <h3 id="modal-title">Nova tarefa</h3>
+    <div class="modal-hdr">
+      <span class="modal-ttl" id="tm-title">Nova tarefa</span>
+      <button class="modal-x" onclick="closeTaskModal()">✕</button>
+    </div>
     <div class="field"><label>Tipo</label>
       <select id="m-type"><option value="entrega">Entrega</option><option value="coleta">Coleta</option></select>
     </div>
-    <div class="field"><label>Cliente</label><input type="text" id="m-client" placeholder="Nome do cliente" /></div>
-    <div class="field"><label>Endereço</label><input type="text" id="m-addr" placeholder="Rua, número" /></div>
+    <div class="field"><label>Selecionar cliente cadastrado</label>
+      <select id="m-csel" onchange="onCselChange()"><option value="">— selecionar —</option></select>
+    </div>
+    <div class="field"><label>Nome do cliente</label><input type="text" id="m-name" placeholder="Nome"/></div>
+    <div class="field"><label>Endereço</label><input type="text" id="m-addr" placeholder="Rua, número, cidade"/></div>
     <div class="field"><label>Dia da semana</label>
       <select id="m-day">
         <option value="0">Segunda</option><option value="1">Terça</option>
@@ -165,8 +241,8 @@
       </select>
     </div>
     <div class="field-row">
-      <div class="field"><label>Horário previsto</label><input type="time" id="m-prev" /></div>
-      <div class="field"><label>Horário executado</label><input type="time" id="m-exec" /></div>
+      <div class="field"><label>Previsto</label><input type="time" id="m-prev"/></div>
+      <div class="field"><label>Executado</label><input type="time" id="m-exec"/></div>
     </div>
     <div class="field"><label>Status</label>
       <select id="m-status">
@@ -177,212 +253,410 @@
       </select>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
-      <button class="btn-primary" onclick="saveItem()">Salvar</button>
+      <button class="btn btn-ghost" onclick="closeTaskModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveTask()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-bg" id="client-modal" style="display:none" onclick="if(event.target===this)closeClientModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-ttl" id="cm-title">Novo Cliente</span>
+      <button class="modal-x" onclick="closeClientModal()">✕</button>
+    </div>
+    <div class="field"><label>Nome</label><input type="text" id="cm-name" placeholder="Nome do cliente ou empresa"/></div>
+    <div class="field"><label>Endereço</label><input type="text" id="cm-addr" placeholder="Rua, número, cidade"/></div>
+    <div class="field"><label>Tipo padrão</label>
+      <select id="cm-type">
+        <option value="entrega">Entrega</option>
+        <option value="coleta">Coleta</option>
+        <option value="ambos">Ambos</option>
+      </select>
+    </div>
+    <div class="field"><label>Recorrência</label>
+      <div class="rec-toggle">
+        <button class="rec-opt active" id="rec-none" onclick="setRec('none')">Sem recorrência</button>
+        <button class="rec-opt" id="rec-weekly" onclick="setRec('weekly')">Toda semana</button>
+        <button class="rec-opt" id="rec-custom" onclick="setRec('custom')">Personalizado</button>
+      </div>
+    </div>
+    <div class="field" id="days-field" style="display:none">
+      <label>Dias da semana</label>
+      <div class="days-check" id="days-check">
+        <button class="day-chk" onclick="toggleDay(this,0)">Seg</button>
+        <button class="day-chk" onclick="toggleDay(this,1)">Ter</button>
+        <button class="day-chk" onclick="toggleDay(this,2)">Qua</button>
+        <button class="day-chk" onclick="toggleDay(this,3)">Qui</button>
+        <button class="day-chk" onclick="toggleDay(this,4)">Sex</button>
+        <button class="day-chk" onclick="toggleDay(this,5)">Sáb</button>
+      </div>
+    </div>
+    <input type="hidden" id="cm-eid"/>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeClientModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveClient()">Salvar</button>
     </div>
   </div>
 </div>
 
 <script>
-const DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-const AVATAR_COLORS = [
+const DAYS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DSHORT=['Seg','Ter','Qua','Qui','Sex','Sáb'];
+const AVC=[
   {bg:'#E1F5EE',c:'#085041'},{bg:'#E6F1FB',c:'#0C447C'},{bg:'#FBEAF0',c:'#72243E'},
   {bg:'#FAEEDA',c:'#633806'},{bg:'#EEEDFE',c:'#3C3489'},{bg:'#FAECE7',c:'#712B13'},
-  {bg:'#FCEBEB',c:'#791F1F'},{bg:'#EAF3DE',c:'#27500A'}
+  {bg:'#FCEBEB',c:'#791F1F'},{bg:'#EAF3DE',c:'#27500A'},{bg:'#FEF3E8',c:'#7A3B0C'}
 ];
 
-let activeDay = 0;
-let nextId = 100;
+let aDay=0, nId=100, nCId=50, recMode='none', dragSrc=null;
 
-function loadData() {
-  try {
-    const raw = localStorage.getItem('entregas_v1');
-    if (raw) return JSON.parse(raw);
-  } catch(e) {}
-  return {
-    0:[
-      {id:1,client:'Mercado Central',addr:'Rua das Flores, 123',type:'entrega',status:'entregue',horaPrev:'08:00',horaExec:'08:12'},
-      {id:2,client:'Padaria do Zé',addr:'Av. Brasil, 450',type:'entrega',status:'pendente',horaPrev:'09:30',horaExec:''},
-      {id:3,client:'Distribuidora Norte',addr:'Rodovia BR-116, km 4',type:'coleta',status:'pendente',horaPrev:'11:00',horaExec:''},
-    ],
-    1:[
-      {id:4,client:'Supermercado Bom Preço',addr:'Rua Marechal, 21',type:'entrega',status:'entregue',horaPrev:'08:30',horaExec:'08:45'},
-      {id:5,client:'Restaurante Sabor',addr:'Av. Cândido, 305',type:'coleta',status:'problema',horaPrev:'10:00',horaExec:'10:55'},
-    ],
-    2:[
-      {id:6,client:'Loja do João',addr:'Rua Tiradentes, 77',type:'entrega',status:'pendente',horaPrev:'09:00',horaExec:''},
-      {id:7,client:'Hortifruti Verde',addr:'Rua da Paz, 200',type:'coleta',status:'pendente',horaPrev:'10:30',horaExec:''},
-    ],
-    3:[{id:8,client:'Farmácia Saúde',addr:'Rua XV, 890',type:'entrega',status:'entregue',horaPrev:'08:00',horaExec:'07:58'}],
-    4:[
-      {id:9,client:'Mercado Central',addr:'Rua das Flores, 123',type:'entrega',status:'pendente',horaPrev:'08:00',horaExec:''},
-      {id:10,client:'Pet Shop Amigo Fiel',addr:'Rua Bela, 55',type:'coleta',status:'pendente',horaPrev:'10:00',horaExec:''},
-    ],
-    5:[]
-  };
+function ld(k,d){try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+let del=ld('rota_del2',{
+  0:[
+    {id:1,client:'Mercado Central',addr:'Rua das Flores, 123, Curitiba PR',type:'entrega',status:'entregue',prev:'08:00',exec:'08:12',date:'2025-04-28'},
+    {id:2,client:'Padaria do Zé',addr:'Av. Brasil, 450, Curitiba PR',type:'entrega',status:'pendente',prev:'09:30',exec:'',date:'2025-04-28'},
+    {id:3,client:'Distribuidora Norte',addr:'Rodovia BR-116, km 4, Curitiba PR',type:'coleta',status:'pendente',prev:'11:00',exec:'',date:'2025-04-28'},
+  ],
+  1:[
+    {id:4,client:'Supermercado Bom Preço',addr:'Rua Marechal, 21, Curitiba PR',type:'entrega',status:'entregue',prev:'08:30',exec:'08:45',date:'2025-04-29'},
+    {id:5,client:'Restaurante Sabor',addr:'Av. Cândido, 305, Curitiba PR',type:'coleta',status:'problema',prev:'10:00',exec:'10:55',date:'2025-04-29'},
+  ],
+  2:[
+    {id:6,client:'Loja do João',addr:'Rua Tiradentes, 77, Curitiba PR',type:'entrega',status:'pendente',prev:'09:00',exec:'',date:'2025-04-30'},
+    {id:7,client:'Hortifruti Verde',addr:'Rua da Paz, 200, Curitiba PR',type:'coleta',status:'pendente',prev:'10:30',exec:'',date:'2025-04-30'},
+  ],
+  3:[{id:8,client:'Farmácia Saúde',addr:'Rua XV, 890, Curitiba PR',type:'entrega',status:'entregue',prev:'08:00',exec:'07:58',date:'2025-05-01'}],
+  4:[
+    {id:9,client:'Mercado Central',addr:'Rua das Flores, 123, Curitiba PR',type:'entrega',status:'pendente',prev:'08:00',exec:'',date:'2025-05-02'},
+    {id:10,client:'Pet Shop Amigo Fiel',addr:'Rua Bela, 55, Curitiba PR',type:'coleta',status:'pendente',prev:'10:00',exec:'',date:'2025-05-02'},
+  ],
+  5:[]
+});
+
+let clients=ld('rota_cli2',[
+  {id:1,name:'Mercado Central',addr:'Rua das Flores, 123, Curitiba PR',type:'entrega',rec:'weekly',days:[0,4]},
+  {id:2,name:'Distribuidora Norte',addr:'Rodovia BR-116, km 4, Curitiba PR',type:'coleta',rec:'custom',days:[0,2]},
+]);
+
+function toMin(t){if(!t)return null;const[h,m]=t.split(':').map(Number);return h*60+m}
+function murl(a){return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a)}
+function inits(n){return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase()}
+function av(id){return AVC[Math.abs(id)%AVC.length]}
+
+function weekRange(){
+  const t=new Date(),dw=t.getDay(),mon=new Date(t);
+  mon.setDate(t.getDate()-(dw===0?6:dw-1));
+  const sat=new Date(mon);sat.setDate(mon.getDate()+5);
+  const f=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  return f(mon)+' — '+f(sat);
+}
+function taskDate(dayIdx){
+  const t=new Date(),dw=t.getDay(),mon=new Date(t);
+  mon.setDate(t.getDate()-(dw===0?6:dw-1));
+  const d=new Date(mon);d.setDate(mon.getDate()+dayIdx);
+  return d.toISOString().slice(0,10);
 }
 
-function saveData() {
-  try { localStorage.setItem('entregas_v1', JSON.stringify(deliveries)); } catch(e) {}
+// ── PAGES ──
+function showPage(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(btn) btn.classList.add('active');
+  document.getElementById('add-btn').style.display=name==='agenda'?'':'none';
+  if(name==='historico'){initHFilt();renderHistory();}
+  if(name==='clientes') renderClients();
 }
 
-let deliveries = loadData();
-
-function toMin(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
-
-function initWeek(){
-  const today = new Date();
-  const day = today.getDay();
-  const monday = new Date(today);
-  monday.setDate(today.getDate() - (day===0?6:day-1));
-  const saturday = new Date(monday); saturday.setDate(monday.getDate()+5);
-  const fmt = d => d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
-  document.getElementById('week-label').textContent = `Semana de ${fmt(monday)} a ${fmt(saturday)}`;
-}
-
+// ── STATS ──
 function renderStats(){
-  let total=0,entregas=0,coletas=0,concluidos=0,problemas=0,atrasados=0;
-  for(let d=0;d<6;d++){
-    (deliveries[d]||[]).forEach(e=>{
-      total++; if(e.type==='entrega') entregas++; else coletas++;
-      if(e.status==='entregue'||e.status==='coletado') concluidos++;
-      if(e.status==='problema') problemas++;
-      const diff = e.horaExec ? toMin(e.horaExec)-toMin(e.horaPrev) : null;
-      if(diff!==null && diff>0) atrasados++;
-    });
-  }
-  const pct = total ? Math.round(concluidos/total*100) : 0;
-  document.getElementById('stats').innerHTML = `
-    <div class="stat"><div class="stat-label">Total</div><div class="stat-val c-text">${total}</div></div>
-    <div class="stat"><div class="stat-label">Entregas</div><div class="stat-val c-green">${entregas}</div></div>
-    <div class="stat"><div class="stat-label">Coletas</div><div class="stat-val c-blue">${coletas}</div></div>
-    <div class="stat"><div class="stat-label">Concluídos</div><div class="stat-val c-green">${concluidos}</div></div>
-    <div class="stat"><div class="stat-label">Problemas</div><div class="stat-val c-red">${problemas}</div></div>
-    <div class="stat"><div class="stat-label">Com atraso</div><div class="stat-val c-amber">${atrasados}</div></div>
-    <div class="stat"><div class="stat-label">Conclusão</div><div class="stat-val c-green">${pct}%</div></div>
+  let tot=0,ent=0,col=0,done=0,prob=0,late=0;
+  for(let d=0;d<6;d++) (del[d]||[]).forEach(e=>{
+    tot++;if(e.type==='entrega')ent++;else col++;
+    if(e.status==='entregue'||e.status==='coletado')done++;
+    if(e.status==='problema')prob++;
+    const df=(e.prev&&e.exec)?toMin(e.exec)-toMin(e.prev):null;
+    if(df!==null&&df>0)late++;
+  });
+  const pct=tot?Math.round(done/tot*100):0;
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-lbl">Total</div><div class="stat-val vt">${tot}</div></div>
+    <div class="stat"><div class="stat-lbl">Entregas</div><div class="stat-val vg">${ent}</div></div>
+    <div class="stat"><div class="stat-lbl">Coletas</div><div class="stat-val vb">${col}</div></div>
+    <div class="stat"><div class="stat-lbl">Concluídos</div><div class="stat-val vg">${done}</div></div>
+    <div class="stat"><div class="stat-lbl">Problemas</div><div class="stat-val vr">${prob}</div></div>
+    <div class="stat"><div class="stat-lbl">Atrasos</div><div class="stat-val va">${late}</div></div>
+    <div class="stat"><div class="stat-lbl">Conclusão</div><div class="stat-val vg">${pct}%</div></div>
   `;
 }
 
+// ── TABS ──
 function renderTabs(){
-  document.getElementById('days-tabs').innerHTML = DAYS.map((d,i)=>{
-    const cnt = (deliveries[i]||[]).length;
-    return `<button class="day-btn ${i===activeDay?'active':''}" onclick="switchDay(${i})">${d} <span style="opacity:0.7">(${cnt})</span></button>`;
+  document.getElementById('day-tabs').innerHTML=DAYS.map((d,i)=>{
+    const c=(del[i]||[]).length;
+    return`<button class="day-tab ${i===aDay?'active':''}" onclick="switchDay(${i})">${d} <span style="opacity:.6">${c}</span></button>`;
   }).join('');
 }
+function switchDay(i){aDay=i;renderTabs();renderList();}
 
+// ── LIST ──
 function renderList(){
-  const list = deliveries[activeDay]||[];
-  const dayNames=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-  document.getElementById('day-label-sec').textContent = `Tarefas de ${dayNames[activeDay]}`;
-
+  const list=del[aDay]||[];
+  const nms=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  document.getElementById('day-lbl').textContent='Tarefas de '+nms[aDay];
   if(!list.length){
-    document.getElementById('delivery-list').innerHTML=`<div class="empty">Nenhuma tarefa programada para ${DAYS[activeDay].toLowerCase()}</div>`;
+    document.getElementById('delivery-list').innerHTML=`<div class="empty">Nenhuma tarefa programada para ${DAYS[aDay].toLowerCase()}</div>`;
     return;
   }
-
-  document.getElementById('delivery-list').innerHTML = list.map(e=>{
-    const initials = e.client.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
-    const ci = e.id % AVATAR_COLORS.length;
-    const av = AVATAR_COLORS[ci];
-    const statusLabel = {entregue:'Entregue',coletado:'Coletado',pendente:'Pendente',problema:'Problema'}[e.status]||'Pendente';
-    const diff = (e.horaPrev && e.horaExec) ? toMin(e.horaExec)-toMin(e.horaPrev) : null;
-    let diffHtml = '';
-    if(diff!==null){
-      if(diff<=0) diffHtml=`<span class="diff-ok">✓ no prazo</span>`;
-      else diffHtml=`<span class="diff-late">+${diff}min</span>`;
-    }
-    return `
-      <div class="delivery-card type-${e.type}">
-        <div class="avatar" style="background:${av.bg};color:${av.c}">${initials}</div>
-        <div class="delivery-info">
-          <div class="top-row">
-            <span class="client-name">${e.client}</span>
-            <span class="type-badge badge-${e.type}">${e.type==='coleta'?'Coleta':'Entrega'}</span>
-          </div>
-          <div class="addr">📍 ${e.addr}</div>
-          <div class="time-row">
-            <div class="time-block">
-              <span class="time-label">Previsto</span>
-              <span class="time-val">${e.horaPrev||'—'}</span>
-            </div>
-            <div class="time-block">
-              <span class="time-label">Executado</span>
-              <input class="time-input" type="time" value="${e.horaExec}" onchange="setExec(${e.id},this.value)" />
-            </div>
-            ${diffHtml}
-          </div>
+  document.getElementById('delivery-list').innerHTML=list.map((e,idx)=>{
+    const a=av(e.id);
+    const sl={entregue:'Entregue',coletado:'Coletado',pendente:'Pendente',problema:'Problema'}[e.status];
+    const df=(e.prev&&e.exec)?toMin(e.exec)-toMin(e.prev):null;
+    const dh=df===null?'':df<=0?'<span class="diff-ok">✓ no prazo</span>':'<span class="diff-late">+'+df+'min</span>';
+    return`<div class="dcard type-${e.type}" draggable="true"
+      ondragstart="dStart(event,${idx})" ondragover="dOver(event,${idx})"
+      ondrop="dDrop(event,${idx})" ondragleave="dLeave(event)" ondragend="dEnd(event)">
+      <span class="drag-handle" title="Arrastar">⠿</span>
+      <div class="avatar" style="background:${a.bg};color:${a.c}">${inits(e.client)}</div>
+      <div class="info">
+        <div class="top-row">
+          <span class="cname">${e.client}</span>
+          <span class="type-badge tb-${e.type}">${e.type==='coleta'?'Coleta':'Entrega'}</span>
         </div>
-        <div class="actions-col">
-          <span class="status-badge s-${e.status}" onclick="cycleStatus(${e.id})" title="Clique para alterar">${statusLabel}</span>
-          <button class="del-btn" onclick="deleteItem(${e.id})" title="Remover">✕</button>
+        <div class="addr">📍 <a href="${murl(e.addr)}" target="_blank">${e.addr}</a></div>
+        <div class="time-row">
+          <div class="tblock"><span class="tlbl">Prev.</span><span class="tval">${e.prev||'—'}</span></div>
+          <div class="tblock"><span class="tlbl">Exec.</span>
+            <input class="time-inp" type="time" value="${e.exec}" onchange="setExec(${e.id},this.value)"/>
+          </div>
+          ${dh}
         </div>
-      </div>`;
+      </div>
+      <div class="actions-col">
+        <button class="sbadge s-${e.status}" onclick="cycleStatus(${e.id})">${sl}</button>
+        <button class="del-btn" onclick="delTask(${e.id})">✕</button>
+      </div>
+    </div>`;
   }).join('');
 }
 
-function setExec(id, val){
-  for(let d=0;d<6;d++){ const e=(deliveries[d]||[]).find(x=>x.id===id); if(e){e.horaExec=val;break;} }
-  saveData(); renderStats(); renderList();
+// ── DRAG & DROP ──
+function dStart(e,i){dragSrc=i;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function dOver(e,i){e.preventDefault();e.dataTransfer.dropEffect='move';if(i!==dragSrc)e.currentTarget.classList.add('drag-over');}
+function dLeave(e){e.currentTarget.classList.remove('drag-over');}
+function dEnd(e){e.currentTarget.classList.remove('dragging','drag-over');document.querySelectorAll('.dcard').forEach(c=>c.classList.remove('drag-over'));}
+function dDrop(e,i){
+  e.preventDefault();if(dragSrc===null||dragSrc===i)return;
+  const list=del[aDay];const item=list.splice(dragSrc,1)[0];list.splice(i,0,item);
+  dragSrc=null;svDel();renderList();
 }
 
-function switchDay(i){ activeDay=i; renderTabs(); renderList(); }
-
+// ── TASK ACTIONS ──
+function setExec(id,v){
+  for(let d=0;d<6;d++){const e=(del[d]||[]).find(x=>x.id===id);if(e){e.exec=v;break;}}
+  svDel();renderStats();renderList();
+}
 function cycleStatus(id){
   for(let d=0;d<6;d++){
-    const e=(deliveries[d]||[]).find(x=>x.id===id);
-    if(e){
-      const map={entrega:['pendente','entregue','problema'],coleta:['pendente','coletado','problema']};
-      const order=map[e.type];
-      e.status=order[(order.indexOf(e.status)+1)%3];
-      break;
-    }
+    const e=(del[d]||[]).find(x=>x.id===id);
+    if(e){const o=e.type==='entrega'?['pendente','entregue','problema']:['pendente','coletado','problema'];e.status=o[(o.indexOf(e.status)+1)%3];break;}
   }
-  saveData(); renderStats(); renderTabs(); renderList();
+  svDel();renderStats();renderTabs();renderList();
 }
-
-function deleteItem(id){
-  for(let d=0;d<6;d++) deliveries[d]=(deliveries[d]||[]).filter(x=>x.id!==id);
-  saveData(); renderStats(); renderTabs(); renderList();
+function delTask(id){
+  for(let d=0;d<6;d++) del[d]=(del[d]||[]).filter(x=>x.id!==id);
+  svDel();renderStats();renderTabs();renderList();
 }
+function svDel(){sv('rota_del2',del);}
 
-function openModal(){
-  document.getElementById('m-day').value = activeDay;
-  document.getElementById('m-client').value='';
-  document.getElementById('m-addr').value='';
-  document.getElementById('m-prev').value='';
-  document.getElementById('m-exec').value='';
+// ── TASK MODAL ──
+let editTId=null;
+function openTaskModal(day){
+  editTId=null;
+  document.getElementById('tm-title').textContent='Nova tarefa';
+  document.getElementById('m-day').value=day!==undefined?day:aDay;
+  ['m-name','m-addr','m-prev','m-exec'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('m-type').value='entrega';
   document.getElementById('m-status').value='pendente';
-  document.getElementById('modal-bg').style.display='flex';
-  setTimeout(()=>document.getElementById('m-client').focus(),50);
+  const sel=document.getElementById('m-csel');
+  sel.innerHTML='<option value="">— selecionar cadastro —</option>'+clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('task-modal').style.display='flex';
+  setTimeout(()=>document.getElementById('m-name').focus(),60);
 }
-
-function closeModal(){ document.getElementById('modal-bg').style.display='none'; }
-
-document.getElementById('modal-bg').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
-
-function saveItem(){
-  const client=document.getElementById('m-client').value.trim();
+function closeTaskModal(){document.getElementById('task-modal').style.display='none';}
+function onCselChange(){
+  const id=parseInt(document.getElementById('m-csel').value);
+  if(!id)return;
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  document.getElementById('m-name').value=c.name;
+  document.getElementById('m-addr').value=c.addr;
+  if(c.type!=='ambos') document.getElementById('m-type').value=c.type;
+}
+function saveTask(){
+  const name=document.getElementById('m-name').value.trim();
   const addr=document.getElementById('m-addr').value.trim();
-  if(!client){ alert('Informe o nome do cliente'); return; }
-  if(!addr){ alert('Informe o endereço'); return; }
+  if(!name){alert('Informe o nome do cliente');return;}
+  if(!addr){alert('Informe o endereço');return;}
   const day=parseInt(document.getElementById('m-day').value);
-  if(!deliveries[day]) deliveries[day]=[];
-  deliveries[day].push({
-    id: nextId++,
-    client, addr,
-    type: document.getElementById('m-type').value,
-    status: document.getElementById('m-status').value,
-    horaPrev: document.getElementById('m-prev').value,
-    horaExec: document.getElementById('m-exec').value,
-  });
-  activeDay=day;
-  closeModal(); saveData(); renderStats(); renderTabs(); renderList();
+  if(!del[day]) del[day]=[];
+  del[day].push({id:nId++,client:name,addr,type:document.getElementById('m-type').value,
+    status:document.getElementById('m-status').value,
+    prev:document.getElementById('m-prev').value,
+    exec:document.getElementById('m-exec').value,
+    date:taskDate(day)});
+  aDay=day;
+  closeTaskModal();svDel();renderStats();renderTabs();renderList();
 }
 
-document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+// ── CLIENTS ──
+function renderClients(){
+  if(!clients.length){
+    document.getElementById('client-grid').innerHTML='<div class="empty" style="grid-column:1/-1">Nenhum cliente cadastrado</div>';return;
+  }
+  const recLbl={none:'Sem recorrência',weekly:'Toda semana',custom:'Personalizado'};
+  document.getElementById('client-grid').innerHTML=clients.map(c=>{
+    const a=av(c.id);
+    const tags=(c.days||[]).map(d=>`<span class="tag">${DSHORT[d]}</span>`).join('');
+    return`<div class="cc">
+      <div class="cc-top">
+        <div class="avatar" style="background:${a.bg};color:${a.c};width:38px;height:38px;font-size:13px">${inits(c.name)}</div>
+        <div class="cc-info">
+          <div class="cc-name">${c.name}</div>
+          <div class="cc-sub">${c.type==='ambos'?'Coleta e Entrega':c.type==='coleta'?'Coleta':'Entrega'} · ${recLbl[c.rec||'none']}</div>
+        </div>
+      </div>
+      <div class="cc-addr">📍 <a href="${murl(c.addr)}" target="_blank">${c.addr}</a></div>
+      <div class="cc-tags">${tags}</div>
+      <div class="cc-actions">
+        <button class="cc-btn" onclick="schedFromClient(${c.id})">+ Agendar</button>
+        <button class="cc-btn" onclick="editClient(${c.id})">Editar</button>
+        <button class="cc-btn danger" onclick="deleteClient(${c.id})">Remover</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function schedFromClient(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  showPage('agenda',document.querySelector('.nav-btn'));
+  openTaskModal(aDay);
+  document.getElementById('m-name').value=c.name;
+  document.getElementById('m-addr').value=c.addr;
+  if(c.type!=='ambos') document.getElementById('m-type').value=c.type;
+}
+let editCId=null;
+function openClientModal(){
+  editCId=null;
+  document.getElementById('cm-title').textContent='Novo Cliente';
+  document.getElementById('cm-eid').value='';
+  ['cm-name','cm-addr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cm-type').value='entrega';
+  setRec('none');
+  document.querySelectorAll('.day-chk').forEach(b=>b.classList.remove('sel'));
+  document.getElementById('client-modal').style.display='flex';
+  setTimeout(()=>document.getElementById('cm-name').focus(),60);
+}
+function closeClientModal(){document.getElementById('client-modal').style.display='none';}
+function editClient(id){
+  const c=clients.find(x=>x.id===id);if(!c)return;
+  editCId=id;
+  document.getElementById('cm-title').textContent='Editar Cliente';
+  document.getElementById('cm-eid').value=id;
+  document.getElementById('cm-name').value=c.name;
+  document.getElementById('cm-addr').value=c.addr;
+  document.getElementById('cm-type').value=c.type;
+  setRec(c.rec||'none');
+  document.querySelectorAll('.day-chk').forEach((b,i)=>b.classList.toggle('sel',(c.days||[]).includes(i)));
+  document.getElementById('client-modal').style.display='flex';
+}
+function deleteClient(id){
+  if(!confirm('Remover este cliente?'))return;
+  clients=clients.filter(x=>x.id!==id);sv('rota_cli2',clients);renderClients();
+}
+function setRec(m){
+  recMode=m;
+  ['none','weekly','custom'].forEach(k=>document.getElementById('rec-'+k).classList.toggle('active',k===m));
+  document.getElementById('days-field').style.display=(m==='weekly'||m==='custom')?'block':'none';
+  if(m==='weekly') document.querySelectorAll('.day-chk').forEach(b=>b.classList.add('sel'));
+}
+function toggleDay(btn){
+  if(recMode==='weekly')return;
+  btn.classList.toggle('sel');
+}
+function saveClient(){
+  const name=document.getElementById('cm-name').value.trim();
+  const addr=document.getElementById('cm-addr').value.trim();
+  if(!name){alert('Informe o nome');return;}
+  if(!addr){alert('Informe o endereço');return;}
+  const days=[...document.querySelectorAll('.day-chk')].map((b,i)=>b.classList.contains('sel')?i:-1).filter(i=>i>=0);
+  const data={name,addr,type:document.getElementById('cm-type').value,rec:recMode,days};
+  if(editCId){
+    const idx=clients.findIndex(x=>x.id===editCId);
+    if(idx>=0) clients[idx]={...clients[idx],...data};
+  } else clients.push({id:nCId++,...data});
+  sv('rota_cli2',clients);closeClientModal();renderClients();
+}
 
-initWeek(); renderStats(); renderTabs(); renderList();
+// ── HISTORY ──
+function initHFilt(){
+  if(document.getElementById('h-from').value) return;
+  const t=new Date(),dw=t.getDay(),mon=new Date(t);
+  mon.setDate(t.getDate()-(dw===0?6:dw-1));
+  const sat=new Date(mon);sat.setDate(mon.getDate()+5);
+  document.getElementById('h-from').value=mon.toISOString().slice(0,10);
+  document.getElementById('h-to').value=sat.toISOString().slice(0,10);
+}
+function clearHist(){
+  ['h-from','h-to'].forEach(id=>document.getElementById(id).value='');
+  ['h-status','h-type'].forEach(id=>document.getElementById(id).value='');
+  renderHistory();
+}
+function renderHistory(){
+  const from=document.getElementById('h-from').value;
+  const to=document.getElementById('h-to').value;
+  const fs=document.getElementById('h-status').value;
+  const ft=document.getElementById('h-type').value;
+  let all=[];
+  for(let d=0;d<6;d++) (del[d]||[]).forEach(e=>all.push({...e,dayIdx:d}));
+  if(from) all=all.filter(e=>e.date&&e.date>=from);
+  if(to) all=all.filter(e=>e.date&&e.date<=to);
+  if(fs) all=all.filter(e=>e.status===fs);
+  if(ft) all=all.filter(e=>e.type===ft);
+  all.sort((a,b)=>((a.date||'')+(a.prev||''))>((b.date||'')+(b.prev||''))?1:-1);
+  if(!all.length){
+    document.getElementById('hist-list').innerHTML='<div class="empty">Nenhuma tarefa encontrada para os filtros selecionados</div>';return;
+  }
+  const sl={entregue:'Entregue',coletado:'Coletado',pendente:'Pendente',problema:'Problema'};
+  document.getElementById('hist-list').innerHTML=all.map(e=>{
+    const a=av(e.id);
+    const df=(e.prev&&e.exec)?toMin(e.exec)-toMin(e.prev):null;
+    const dh=df===null?'':df<=0?'<span class="diff-ok" style="font-size:11px">✓</span>':'<span class="diff-late" style="font-size:11px">+'+df+'min</span>';
+    const dd=e.date?new Date(e.date+'T12:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}):'—';
+    return`<div class="hcard">
+      <div class="avatar" style="background:${a.bg};color:${a.c};width:32px;height:32px;font-size:11px;flex-shrink:0">${inits(e.client)}</div>
+      <div class="hc-info">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span class="hc-name">${e.client}</span>
+          <span class="type-badge tb-${e.type}" style="font-size:10px">${e.type==='coleta'?'Coleta':'Entrega'}</span>
+        </div>
+        <div class="hc-addr">📍 <a href="${murl(e.addr)}" target="_blank">${e.addr}</a></div>
+        <div class="hc-meta">${dd} · prev: ${e.prev||'—'} · exec: ${e.exec||'—'}</div>
+      </div>
+      <div class="hc-right">
+        <span class="sbadge s-${e.status}" style="cursor:default;font-size:11px">${sl[e.status]}</span>
+        ${dh}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── INIT ──
+document.getElementById('week-lbl').textContent=weekRange();
+renderStats();renderTabs();renderList();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeTaskModal();closeClientModal();}});
 </script>
 </body>
 </html>
