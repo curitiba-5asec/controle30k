@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Controle de Coletas e Entregas</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f4f4f2;
+    --bg3: #ebebea;
+    --text: #1a1a19;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius: 8px;
+    --radius-lg: 12px;
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --green-dark: #085041;
+    --blue: #378ADD;
+    --blue-bg: #E6F1FB;
+    --blue-dark: #0C447C;
+    --amber-bg: #FAEEDA;
+    --amber-dark: #633806;
+    --red: #E24B4A;
+    --red-bg: #FCEBEB;
+    --red-dark: #791F1F;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #2a2a28;
+      --bg3: #333331;
+      --text: #f0efea;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+      --green-bg: #04342C;
+      --green-dark: #9FE1CB;
+      --blue-bg: #042C53;
+      --blue-dark: #B5D4F4;
+      --amber-bg: #412402;
+      --amber-dark: #FAC775;
+      --red-bg: #501313;
+      --red-dark: #F7C1C1;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  header { background: var(--bg); border-bottom: 0.5px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; position: sticky; top: 0; z-index: 10; }
+  .logo { font-size: 16px; font-weight: 500; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+  #week-label { font-size: 13px; color: var(--text2); }
+  .main { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: var(--bg); border-radius: var(--radius); padding: 12px 14px; border: 0.5px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+  .stat-val { font-size: 20px; font-weight: 500; }
+  .c-green { color: var(--green); }
+  .c-blue { color: var(--blue); }
+  .c-amber { color: #BA7517; }
+  .c-red { color: var(--red); }
+  .c-text { color: var(--text); }
+  .days-tabs { display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .day-btn { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .day-btn.active { background: var(--green); border-color: var(--green); color: #fff; font-weight: 500; }
+  .day-btn:hover:not(.active) { background: var(--bg2); color: var(--text); }
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+  .section-title { font-size: 14px; font-weight: 500; color: var(--text2); }
+  .add-btn { padding: 7px 14px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; }
+  .add-btn:hover { background: var(--bg2); color: var(--text); }
+  .legend { display: flex; gap: 14px; margin-bottom: 12px; flex-wrap: wrap; }
+  .leg-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .leg-line { width: 16px; height: 3px; border-radius: 2px; }
+  .delivery-list { display: flex; flex-direction: column; gap: 8px; }
+  .delivery-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 13px 14px; display: flex; align-items: flex-start; gap: 11px; transition: border-color 0.15s; }
+  .delivery-card:hover { border-color: var(--border2); }
+  .delivery-card.type-coleta { border-left: 3px solid var(--blue); }
+  .delivery-card.type-entrega { border-left: 3px solid var(--green); }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+  .delivery-info { flex: 1; min-width: 0; }
+  .top-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
+  .client-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .type-badge { padding: 2px 8px; font-size: 11px; border-radius: 20px; font-weight: 500; }
+  .badge-coleta { background: var(--blue-bg); color: var(--blue-dark); }
+  .badge-entrega { background: var(--green-bg); color: var(--green-dark); }
+  .addr { font-size: 12px; color: var(--text2); margin-bottom: 7px; }
+  .time-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .time-block { display: flex; align-items: center; gap: 5px; }
+  .time-label { font-size: 11px; color: var(--text3); }
+  .time-val { font-size: 13px; font-weight: 500; color: var(--text); }
+  .time-input { font-size: 12px; border: 0.5px solid var(--border2); border-radius: 6px; padding: 3px 6px; background: var(--bg2); color: var(--text); width: 80px; }
+  .diff-ok { font-size: 12px; font-weight: 500; color: var(--green); }
+  .diff-late { font-size: 12px; font-weight: 500; color: var(--red); }
+  .actions-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+  .status-badge { padding: 4px 10px; font-size: 12px; border-radius: 20px; font-weight: 500; cursor: pointer; white-space: nowrap; user-select: none; }
+  .s-pendente { background: var(--amber-bg); color: var(--amber-dark); }
+  .s-entregue, .s-coletado { background: var(--green-bg); color: var(--green-dark); }
+  .s-problema { background: var(--red-bg); color: var(--red-dark); }
+  .del-btn { font-size: 12px; border: none; background: none; color: var(--text3); cursor: pointer; padding: 2px 6px; border-radius: 6px; opacity: 0.5; }
+  .del-btn:hover { opacity: 1; background: var(--bg2); }
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text2); font-size: 14px; border: 0.5px dashed var(--border2); border-radius: var(--radius-lg); }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem; }
+  .modal { background: var(--bg); border-radius: var(--radius-lg); border: 0.5px solid var(--border2); padding: 1.5rem; width: 100%; max-width: 440px; }
+  .modal h3 { font-size: 16px; font-weight: 500; margin-bottom: 1.25rem; color: var(--text); }
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 10px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 1.25rem; }
+  .btn-primary { padding: 8px 20px; font-size: 13px; background: var(--green); border: none; border-radius: var(--radius); color: #fff; cursor: pointer; font-weight: 500; }
+  .btn-primary:hover { background: #0F6E56; }
+  .btn-cancel { padding: 8px 20px; font-size: 13px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text2); cursor: pointer; }
+
+  @media (max-width: 540px) {
+    header { padding: 12px 16px; }
+    .main { padding: 1rem 0.75rem; }
+    .delivery-card { flex-wrap: wrap; }
+    .actions-col { flex-direction: row; align-items: center; width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><div class="logo-dot"></div> Controle de Coletas e Entregas</div>
+  <span id="week-label"></span>
+</header>
+
+<div class="main">
+  <div class="stats" id="stats"></div>
+  <div class="days-tabs" id="days-tabs"></div>
+
+  <div class="toolbar">
+    <span class="section-title" id="day-label-sec"></span>
+    <button class="add-btn" onclick="openModal()">+ Nova tarefa</button>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item"><div class="leg-line" style="background:#378ADD"></div> Coleta</div>
+    <div class="leg-item"><div class="leg-line" style="background:#1D9E75"></div> Entrega</div>
+  </div>
+
+  <div class="delivery-list" id="delivery-list"></div>
+</div>
+
+<div class="modal-bg" id="modal-bg" style="display:none">
+  <div class="modal">
+    <h3 id="modal-title">Nova tarefa</h3>
+    <div class="field"><label>Tipo</label>
+      <select id="m-type"><option value="entrega">Entrega</option><option value="coleta">Coleta</option></select>
+    </div>
+    <div class="field"><label>Cliente</label><input type="text" id="m-client" placeholder="Nome do cliente" /></div>
+    <div class="field"><label>Endereço</label><input type="text" id="m-addr" placeholder="Rua, número" /></div>
+    <div class="field"><label>Dia da semana</label>
+      <select id="m-day">
+        <option value="0">Segunda</option><option value="1">Terça</option>
+        <option value="2">Quarta</option><option value="3">Quinta</option>
+        <option value="4">Sexta</option><option value="5">Sábado</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Horário previsto</label><input type="time" id="m-prev" /></div>
+      <div class="field"><label>Horário executado</label><input type="time" id="m-exec" /></div>
+    </div>
+    <div class="field"><label>Status</label>
+      <select id="m-status">
+        <option value="pendente">Pendente</option>
+        <option value="entregue">Entregue</option>
+        <option value="coletado">Coletado</option>
+        <option value="problema">Problema</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DAYS = ['Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const AVATAR_COLORS = [
+  {bg:'#E1F5EE',c:'#085041'},{bg:'#E6F1FB',c:'#0C447C'},{bg:'#FBEAF0',c:'#72243E'},
+  {bg:'#FAEEDA',c:'#633806'},{bg:'#EEEDFE',c:'#3C3489'},{bg:'#FAECE7',c:'#712B13'},
+  {bg:'#FCEBEB',c:'#791F1F'},{bg:'#EAF3DE',c:'#27500A'}
+];
+
+let activeDay = 0;
+let nextId = 100;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem('entregas_v1');
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    0:[
+      {id:1,client:'Mercado Central',addr:'Rua das Flores, 123',type:'entrega',status:'entregue',horaPrev:'08:00',horaExec:'08:12'},
+      {id:2,client:'Padaria do Zé',addr:'Av. Brasil, 450',type:'entrega',status:'pendente',horaPrev:'09:30',horaExec:''},
+      {id:3,client:'Distribuidora Norte',addr:'Rodovia BR-116, km 4',type:'coleta',status:'pendente',horaPrev:'11:00',horaExec:''},
+    ],
+    1:[
+      {id:4,client:'Supermercado Bom Preço',addr:'Rua Marechal, 21',type:'entrega',status:'entregue',horaPrev:'08:30',horaExec:'08:45'},
+      {id:5,client:'Restaurante Sabor',addr:'Av. Cândido, 305',type:'coleta',status:'problema',horaPrev:'10:00',horaExec:'10:55'},
+    ],
+    2:[
+      {id:6,client:'Loja do João',addr:'Rua Tiradentes, 77',type:'entrega',status:'pendente',horaPrev:'09:00',horaExec:''},
+      {id:7,client:'Hortifruti Verde',addr:'Rua da Paz, 200',type:'coleta',status:'pendente',horaPrev:'10:30',horaExec:''},
+    ],
+    3:[{id:8,client:'Farmácia Saúde',addr:'Rua XV, 890',type:'entrega',status:'entregue',horaPrev:'08:00',horaExec:'07:58'}],
+    4:[
+      {id:9,client:'Mercado Central',addr:'Rua das Flores, 123',type:'entrega',status:'pendente',horaPrev:'08:00',horaExec:''},
+      {id:10,client:'Pet Shop Amigo Fiel',addr:'Rua Bela, 55',type:'coleta',status:'pendente',horaPrev:'10:00',horaExec:''},
+    ],
+    5:[]
+  };
+}
+
+function saveData() {
+  try { localStorage.setItem('entregas_v1', JSON.stringify(deliveries)); } catch(e) {}
+}
+
+let deliveries = loadData();
+
+function toMin(t){ if(!t) return null; const [h,m]=t.split(':').map(Number); return h*60+m; }
+
+function initWeek(){
+  const today = new Date();
+  const day = today.getDay();
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - (day===0?6:day-1));
+  const saturday = new Date(monday); saturday.setDate(monday.getDate()+5);
+  const fmt = d => d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  document.getElementById('week-label').textContent = `Semana de ${fmt(monday)} a ${fmt(saturday)}`;
+}
+
+function renderStats(){
+  let total=0,entregas=0,coletas=0,concluidos=0,problemas=0,atrasados=0;
+  for(let d=0;d<6;d++){
+    (deliveries[d]||[]).forEach(e=>{
+      total++; if(e.type==='entrega') entregas++; else coletas++;
+      if(e.status==='entregue'||e.status==='coletado') concluidos++;
+      if(e.status==='problema') problemas++;
+      const diff = e.horaExec ? toMin(e.horaExec)-toMin(e.horaPrev) : null;
+      if(diff!==null && diff>0) atrasados++;
+    });
+  }
+  const pct = total ? Math.round(concluidos/total*100) : 0;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-val c-text">${total}</div></div>
+    <div class="stat"><div class="stat-label">Entregas</div><div class="stat-val c-green">${entregas}</div></div>
+    <div class="stat"><div class="stat-label">Coletas</div><div class="stat-val c-blue">${coletas}</div></div>
+    <div class="stat"><div class="stat-label">Concluídos</div><div class="stat-val c-green">${concluidos}</div></div>
+    <div class="stat"><div class="stat-label">Problemas</div><div class="stat-val c-red">${problemas}</div></div>
+    <div class="stat"><div class="stat-label">Com atraso</div><div class="stat-val c-amber">${atrasados}</div></div>
+    <div class="stat"><div class="stat-label">Conclusão</div><div class="stat-val c-green">${pct}%</div></div>
+  `;
+}
+
+function renderTabs(){
+  document.getElementById('days-tabs').innerHTML = DAYS.map((d,i)=>{
+    const cnt = (deliveries[i]||[]).length;
+    return `<button class="day-btn ${i===activeDay?'active':''}" onclick="switchDay(${i})">${d} <span style="opacity:0.7">(${cnt})</span></button>`;
+  }).join('');
+}
+
+function renderList(){
+  const list = deliveries[activeDay]||[];
+  const dayNames=['segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+  document.getElementById('day-label-sec').textContent = `Tarefas de ${dayNames[activeDay]}`;
+
+  if(!list.length){
+    document.getElementById('delivery-list').innerHTML=`<div class="empty">Nenhuma tarefa programada para ${DAYS[activeDay].toLowerCase()}</div>`;
+    return;
+  }
+
+  document.getElementById('delivery-list').innerHTML = list.map(e=>{
+    const initials = e.client.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    const ci = e.id % AVATAR_COLORS.length;
+    const av = AVATAR_COLORS[ci];
+    const statusLabel = {entregue:'Entregue',coletado:'Coletado',pendente:'Pendente',problema:'Problema'}[e.status]||'Pendente';
+    const diff = (e.horaPrev && e.horaExec) ? toMin(e.horaExec)-toMin(e.horaPrev) : null;
+    let diffHtml = '';
+    if(diff!==null){
+      if(diff<=0) diffHtml=`<span class="diff-ok">✓ no prazo</span>`;
+      else diffHtml=`<span class="diff-late">+${diff}min</span>`;
+    }
+    return `
+      <div class="delivery-card type-${e.type}">
+        <div class="avatar" style="background:${av.bg};color:${av.c}">${initials}</div>
+        <div class="delivery-info">
+          <div class="top-row">
+            <span class="client-name">${e.client}</span>
+            <span class="type-badge badge-${e.type}">${e.type==='coleta'?'Coleta':'Entrega'}</span>
+          </div>
+          <div class="addr">📍 ${e.addr}</div>
+          <div class="time-row">
+            <div class="time-block">
+              <span class="time-label">Previsto</span>
+              <span class="time-val">${e.horaPrev||'—'}</span>
+            </div>
+            <div class="time-block">
+              <span class="time-label">Executado</span>
+              <input class="time-input" type="time" value="${e.horaExec}" onchange="setExec(${e.id},this.value)" />
+            </div>
+            ${diffHtml}
+          </div>
+        </div>
+        <div class="actions-col">
+          <span class="status-badge s-${e.status}" onclick="cycleStatus(${e.id})" title="Clique para alterar">${statusLabel}</span>
+          <button class="del-btn" onclick="deleteItem(${e.id})" title="Remover">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function setExec(id, val){
+  for(let d=0;d<6;d++){ const e=(deliveries[d]||[]).find(x=>x.id===id); if(e){e.horaExec=val;break;} }
+  saveData(); renderStats(); renderList();
+}
+
+function switchDay(i){ activeDay=i; renderTabs(); renderList(); }
+
+function cycleStatus(id){
+  for(let d=0;d<6;d++){
+    const e=(deliveries[d]||[]).find(x=>x.id===id);
+    if(e){
+      const map={entrega:['pendente','entregue','problema'],coleta:['pendente','coletado','problema']};
+      const order=map[e.type];
+      e.status=order[(order.indexOf(e.status)+1)%3];
+      break;
+    }
+  }
+  saveData(); renderStats(); renderTabs(); renderList();
+}
+
+function deleteItem(id){
+  for(let d=0;d<6;d++) deliveries[d]=(deliveries[d]||[]).filter(x=>x.id!==id);
+  saveData(); renderStats(); renderTabs(); renderList();
+}
+
+function openModal(){
+  document.getElementById('m-day').value = activeDay;
+  document.getElementById('m-client').value='';
+  document.getElementById('m-addr').value='';
+  document.getElementById('m-prev').value='';
+  document.getElementById('m-exec').value='';
+  document.getElementById('m-type').value='entrega';
+  document.getElementById('m-status').value='pendente';
+  document.getElementById('modal-bg').style.display='flex';
+  setTimeout(()=>document.getElementById('m-client').focus(),50);
+}
+
+function closeModal(){ document.getElementById('modal-bg').style.display='none'; }
+
+document.getElementById('modal-bg').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+function saveItem(){
+  const client=document.getElementById('m-client').value.trim();
+  const addr=document.getElementById('m-addr').value.trim();
+  if(!client){ alert('Informe o nome do cliente'); return; }
+  if(!addr){ alert('Informe o endereço'); return; }
+  const day=parseInt(document.getElementById('m-day').value);
+  if(!deliveries[day]) deliveries[day]=[];
+  deliveries[day].push({
+    id: nextId++,
+    client, addr,
+    type: document.getElementById('m-type').value,
+    status: document.getElementById('m-status').value,
+    horaPrev: document.getElementById('m-prev').value,
+    horaExec: document.getElementById('m-exec').value,
+  });
+  activeDay=day;
+  closeModal(); saveData(); renderStats(); renderTabs(); renderList();
+}
+
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+initWeek(); renderStats(); renderTabs(); renderList();
+</script>
+</body>
+</html>
